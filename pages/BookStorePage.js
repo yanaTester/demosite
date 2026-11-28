@@ -24,4 +24,9 @@ export class BookStorePage {
     getBookRowByTitle(title) {
         return this.bookRows.filter({ has: this.getBookByTitle(title) });
     }
+
+    async openBookDetails(title) {
+        const bookLink = this.getBookByTitle(title);
+        await bookLink.click();
+    }
 }

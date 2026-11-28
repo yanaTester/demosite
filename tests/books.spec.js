@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {BookStorePage} from '../pages/BookStorePage';
+import {BookDetailsPage} from '../pages/BookDetailsPage';
 
 const books = [
     'Git Pocket Guide',
@@ -32,10 +33,26 @@ test('searching for a book, then clearing the field should show all books', asyn
     await expect(bookStorePage.bookRows).toHaveCount(8); // Assuming there are 8 books in total
 });
 
-test('searching for a book and verifying its details', async ({page}) => {
+test('searching for a book and navigating to its details page', async ({page}) => {
     const bookStorePage = new BookStorePage(page);
+    const bookDetailsPage = new BookDetailsPage(page);  
     await page.goto('https://demoqa.com/books');
     await bookStorePage.searchBook('Git Pocket Guide');
-    await expect(bookStorePage.bookRows.getByText('Richard E. Silverman')).toBeVisible();
-    await expect(bookStorePage.bookRows.getByText("O'Reilly Media")).toBeVisible();
+    await bookStorePage.openBookDetails('Git Pocket Guide');
+    const bookDetails = await bookDetailsPage.getBookDetails();
+    expect(bookDetails.title).toBe('Git Pocket Guide');
+    expect(bookDetails.author).toBe('Richard E. Silverman');
+    expect(bookDetails.publisher).toBe("O'Reilly Media");
+    const urlRegex = new RegExp(`[?&]search=${bookDetails.isbn}(?:&|$)`);
+    await expect(page).toHaveURL(urlRegex); // Check if the URL contains the ISBN as a query parameter
+});
+
+test('back to book store from book details page', async ({page}) => {
+    const bookStorePage = new BookStorePage(page);
+    const bookDetailsPage = new BookDetailsPage(page);
+    await page.goto('https://demoqa.com/books');
+    await bookStorePage.searchBook('Git Pocket Guide');
+    await bookStorePage.openBookDetails('Git Pocket Guide');
+    await bookDetailsPage.goBackToBookStore();
+    await expect(bookStorePage.bookRows).toHaveCount(1); // "Git Pocket Guide" remains in the search field, so one book is displayed.
 });
