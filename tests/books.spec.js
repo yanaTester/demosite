@@ -56,3 +56,19 @@ test('back to book store from book details page', async ({page}) => {
     await bookDetailsPage.goBackToBookStore();
     await expect(bookStorePage.bookRows).toHaveCount(1); // "Git Pocket Guide" remains in the search field, so one book is displayed.
 });
+
+test('add a book to your collection', async ({page}) => {
+    const loginPage = new LoginPage(page);
+    await page.goto('https://demoqa.com/login');
+    await loginPage.login('myUsername', 'dscYjrA!57zDcD@');
+    const bookStorePage = new BookStorePage(page);
+    const bookDetailsPage = new BookDetailsPage(page);
+    await page.goto('https://demoqa.com/books');
+    await bookStorePage.searchBook('Git Pocket Guide');
+    await bookStorePage.openBookDetails('Git Pocket Guide');
+    const popupPromise = page.waitForEvent('dialog');
+    await bookDetailsPage.addToYourCollection();
+    const dialog = await popupPromise;
+    expect(dialog.message()).toContain('Book added to your collection.');
+    await dialog.accept();
+});
