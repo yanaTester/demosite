@@ -1,6 +1,8 @@
 import {test, expect} from '@playwright/test';
 import {BookStorePage} from '../pages/BookStorePage';
 import {BookDetailsPage} from '../pages/BookDetailsPage';
+import {LoginPage} from '../pages/LoginPage';
+import {ProfilePage} from '../pages/ProfilePage';
 
 const books = [
     'Git Pocket Guide',
@@ -10,7 +12,7 @@ const books = [
 for (const book of books) {
     test(`search for a book ${book}`, async ({page}) => {
         const bookStorePage = new BookStorePage(page);
-        await page.goto('https://demoqa.com/books');    
+        await page.goto('/books');    
         await bookStorePage.searchBook(book);
         await expect(bookStorePage.getBookByTitle(book)).toBeVisible();
         await expect(bookStorePage.bookRows).toHaveCount(1);
@@ -19,14 +21,14 @@ for (const book of books) {
 
 test('search for a non-existing book', async ({page}) => {
     const bookStorePage = new BookStorePage(page);
-    await page.goto('https://demoqa.com/books');    
+    await page.goto('/books');    
     await bookStorePage.searchBook('Not Existing Book');
     await expect(bookStorePage.bookRows).toHaveCount(0);
 });
 
 test('searching for a book, then clearing the field should show all books', async ({page}) => {
     const bookStorePage = new BookStorePage(page);
-    await page.goto('https://demoqa.com/books');
+    await page.goto('/books');
     await bookStorePage.searchBook('Learning JavaScript Design Patterns');
     await expect(bookStorePage.bookRows).toHaveCount(1);
     await bookStorePage.clearSearch();
@@ -36,7 +38,7 @@ test('searching for a book, then clearing the field should show all books', asyn
 test('searching for a book and navigating to its details page', async ({page}) => {
     const bookStorePage = new BookStorePage(page);
     const bookDetailsPage = new BookDetailsPage(page);  
-    await page.goto('https://demoqa.com/books');
+    await page.goto('/books');
     await bookStorePage.searchBook('Git Pocket Guide');
     await bookStorePage.openBookDetails('Git Pocket Guide');
     const bookDetails = await bookDetailsPage.getBookDetails();
@@ -50,7 +52,7 @@ test('searching for a book and navigating to its details page', async ({page}) =
 test('back to book store from book details page', async ({page}) => {
     const bookStorePage = new BookStorePage(page);
     const bookDetailsPage = new BookDetailsPage(page);
-    await page.goto('https://demoqa.com/books');
+    await page.goto('/books');
     await bookStorePage.searchBook('Git Pocket Guide');
     await bookStorePage.openBookDetails('Git Pocket Guide');
     await bookDetailsPage.goBackToBookStore();
@@ -59,16 +61,23 @@ test('back to book store from book details page', async ({page}) => {
 
 test('add a book to your collection', async ({page}) => {
     const loginPage = new LoginPage(page);
-    await page.goto('https://demoqa.com/login');
+    await page.goto('/login');
     await loginPage.login('myUsername', 'dscYjrA!57zDcD@');
+    await expect(page).toHaveURL('/profile');
     const bookStorePage = new BookStorePage(page);
     const bookDetailsPage = new BookDetailsPage(page);
-    await page.goto('https://demoqa.com/books');
+    await page.goto('/books');
     await bookStorePage.searchBook('Git Pocket Guide');
     await bookStorePage.openBookDetails('Git Pocket Guide');
+
     const popupPromise = page.waitForEvent('dialog');
     await bookDetailsPage.addToYourCollection();
     const dialog = await popupPromise;
     expect(dialog.message()).toContain('Book added to your collection.');
     await dialog.accept();
+    
+    const profilePage = new ProfilePage(page);
+    await profilePage.openProfile();
+    await expect(profilePage.getBookByTitle('Git Pocket Guide')).toBeVisible();
+    await expect(profilePage.bookRows).toHaveCount(1); // Assuming only one book is in the collection after adding
 });

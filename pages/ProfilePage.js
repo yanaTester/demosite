@@ -15,4 +15,8 @@ export class ProfilePage {
     getCountOfBooks() {
         return this.bookRows.count();
     }
+
+    async openProfile() {
+        await this.page.goto('/profile');
+    }
 }
