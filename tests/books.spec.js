@@ -62,7 +62,7 @@ test('back to book store from book details page', async ({page}) => {
 test('add a book to your collection', async ({page}) => {
     const loginPage = new LoginPage(page);
     await page.goto('/login');
-    await loginPage.login('myUsername', 'dscYjrA!57zDcD@');
+    await loginPage.login(process.env.USER_NAME, process.env.USER_PASSWORD);
     await expect(page).toHaveURL('/profile');
     const bookStorePage = new BookStorePage(page);
     const bookDetailsPage = new BookDetailsPage(page);
@@ -75,7 +75,7 @@ test('add a book to your collection', async ({page}) => {
     const dialog = await popupPromise;
     expect(dialog.message()).toContain('Book added to your collection.');
     await dialog.accept();
-    
+
     const profilePage = new ProfilePage(page);
     await profilePage.openProfile();
     await expect(profilePage.getBookByTitle('Git Pocket Guide')).toBeVisible();
