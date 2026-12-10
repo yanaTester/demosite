@@ -68,7 +68,7 @@ test('add a book to your collection', async ({page}) => {
     const bookDetailsPage = new BookDetailsPage(page);
     await bookStorePage.openBookStorePage();
     await bookStorePage.searchBook('Git Pocket Guide');
-    await bookStorePage.openBookDetails('Git Pocket Guide');
+    await bookStorePage.openBookDetailsPage('Git Pocket Guide');
 
     const popupPromise = page.waitForEvent('dialog');
     await bookDetailsPage.addToYourCollection();
@@ -83,8 +83,8 @@ test('add a book to your collection', async ({page}) => {
 
     const dialogDelete = await profilePage.deleteBookByTitle('Git Pocket Guide');
 
-    expect(dialogDelete.message()).toContain('Do you want to delete this book?');
+    expect(dialogDelete.message()).toBe('Book deleted.');
     await dialogDelete.accept();
 
-    await expect(profilePage.getBookByTitle('Git Pocket Guide')).toHaveCount(0);
+    await expect(profilePage.getBookByTitle('Git Pocket Guide')).toHaveCount(0);;
 });
