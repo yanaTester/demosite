@@ -22,8 +22,8 @@ export class ProfilePage {
 
     async deleteBookByTitle(title) {
         const bookRow = this.bookRows.filter({ has: this.getBookByTitle(title) });
-        await bookRow.getByTitle('Delete').click();
         const popupPromise = this.page.waitForEvent('dialog');
+        await bookRow.getByTitle('Delete').click();
         const dialog = await popupPromise;
         expect(dialog.message()).toContain('Do you want to delete this book?');
         await dialog.accept();
