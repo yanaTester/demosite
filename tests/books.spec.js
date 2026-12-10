@@ -38,9 +38,9 @@ test('searching for a book, then clearing the field should show all books', asyn
 test('searching for a book and navigating to its details page', async ({page}) => {
     const bookStorePage = new BookStorePage(page);
     const bookDetailsPage = new BookDetailsPage(page);  
-    await page.goto('/books');
+    await bookStorePage.openBookStorePage();
     await bookStorePage.searchBook('Git Pocket Guide');
-    await bookStorePage.openBookDetails('Git Pocket Guide');
+    await bookStorePage.openBookDetailsPage('Git Pocket Guide');
     const bookDetails = await bookDetailsPage.getBookDetails();
     expect(bookDetails.title).toBe('Git Pocket Guide');
     expect(bookDetails.author).toBe('Richard E. Silverman');
@@ -52,21 +52,21 @@ test('searching for a book and navigating to its details page', async ({page}) =
 test('back to book store from book details page', async ({page}) => {
     const bookStorePage = new BookStorePage(page);
     const bookDetailsPage = new BookDetailsPage(page);
-    await page.goto('/books');
+    await bookStorePage.openBookStorePage();
     await bookStorePage.searchBook('Git Pocket Guide');
-    await bookStorePage.openBookDetails('Git Pocket Guide');
+    await bookStorePage.openBookDetailsPage('Git Pocket Guide');
     await bookDetailsPage.goBackToBookStore();
     await expect(bookStorePage.bookRows).toHaveCount(1); // "Git Pocket Guide" remains in the search field, so one book is displayed.
 });
 
 test('add a book to your collection', async ({page}) => {
     const loginPage = new LoginPage(page);
-    await page.goto('/login');
+    await loginPage.openLoginPage();
     await loginPage.login(process.env.USER_NAME, process.env.USER_PASSWORD);
     await expect(page).toHaveURL('/profile');
     const bookStorePage = new BookStorePage(page);
     const bookDetailsPage = new BookDetailsPage(page);
-    await page.goto('/books');
+    await bookStorePage.openBookStorePage();
     await bookStorePage.searchBook('Git Pocket Guide');
     await bookStorePage.openBookDetails('Git Pocket Guide');
 
@@ -77,7 +77,7 @@ test('add a book to your collection', async ({page}) => {
     await dialog.accept();
 
     const profilePage = new ProfilePage(page);
-    await profilePage.openProfile();
+    await profilePage.openProfilePage();
     await expect(profilePage.getBookByTitle('Git Pocket Guide')).toBeVisible();
     await expect(profilePage.bookRows).toHaveCount(1); // Assuming only one book is in the collection after adding
 });

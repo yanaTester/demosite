@@ -5,6 +5,10 @@ export class BookStorePage {
         this.bookRows = this.page.locator('tbody tr');
     }
 
+    async openBookStorePage() {
+        await this.page.goto('/books');
+    }
+
     getBookByTitle(title) {
         return this.page.getByRole('link', { name: title, exact: true });
     }
@@ -25,7 +29,7 @@ export class BookStorePage {
         return this.bookRows.filter({ has: this.getBookByTitle(title) });
     }
 
-    async openBookDetails(title) {
+    async openBookDetailsPage(title) {
         const bookLink = this.getBookByTitle(title);
         await bookLink.click();
     }
