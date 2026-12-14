@@ -20,23 +20,27 @@ export class ProfilePage {
         await this.page.goto('/profile');
     }
 
-async deleteBookByTitle(title) {
+    async deleteBookByTitle(title) {
         const bookRow = this.bookRows.filter({
             has: this.getBookByTitle(title)
         });
 
-        // Confirm deletion in the DOM modal window
-        await bookRow.getByTitle('Delete').click();
+        if (await bookRow.count() > 0) {
+            // Confirm deletion in the DOM modal window
+            await bookRow.getByTitle('Delete').click();
 
-        await this.page.getByRole('button', { name: 'OK', exact: true }).click();
+            await this.page.getByRole('button', { name: 'OK', exact: true }).click();
 
-        // Waiting for a browser alert
-        const dialogPromise = this.page.waitForEvent('dialog');
-        await this.page.getByRole('button', { name: 'OK', exact: true }).click();
+            // Waiting for a browser alert
+            const dialogPromise = this.page.waitForEvent('dialog');
+            await this.page.getByRole('button', { name: 'OK', exact: true }).click();
 
-        // The alert should appear here once confirmed
-        const dialog = await dialogPromise;
+            // The alert should appear here once confirmed
+            const dialog = await dialogPromise;
 
-        return dialog;
+            return dialog;
+        } else {
+            return null; // No book found with the given title
+        }
     }
 }

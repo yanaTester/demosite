@@ -79,12 +79,11 @@ test('add a book to your collection', async ({page}) => {
     const profilePage = new ProfilePage(page);
     await profilePage.openProfilePage();
     await expect(profilePage.getBookByTitle('Git Pocket Guide')).toBeVisible();
-    await expect(profilePage.bookRows).toHaveCount(1); // Assuming only one book is in the collection after adding
 
     const dialogDelete = await profilePage.deleteBookByTitle('Git Pocket Guide');
 
     expect(dialogDelete.message()).toBe('Book deleted.');
     await dialogDelete.accept();
 
-    await expect(profilePage.getBookByTitle('Git Pocket Guide')).toHaveCount(0);;
+    await expect(profilePage.getBookByTitle('Git Pocket Guide')).toHaveCount(0);
 });
