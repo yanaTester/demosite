@@ -1,40 +1,81 @@
-# DemoQA — UI Automation Tests
+# DemoQA UI Automation
 
-## About the project
-
-This repository contains an automated UI testing project for the [DemoQA](https://demoqa.com/) web application.
-
-The project is created to demonstrate practical skills in test automation using JavaScript and Playwright, including test design, Page Object Model (POM), browser automation, and CI/CD integration.
+UI automation project for the [DemoQA Book Store](https://demoqa.com/) application using JavaScript and Playwright.
 
 ## Tech Stack
 
-- **Language:** JavaScript
-- **Test Framework:** Playwright Test
-- **Architecture:** Page Object Model (POM)
+- JavaScript
+- Playwright Test
+- Page Object Model (POM)
+- dotenv
+- GitHub Actions
+
+## Test Coverage
+
+**Authentication**
+- Successful login
+- Unsuccessful login
+
+**Book Store**
+- Search for books
+- View book details
+- Navigate between pages
+
+**User Collection**
+- Add a book to collection
+- Verify added books
+- Delete a book
+- Handle browser dialogs and confirmation modals
 
 ## Project Structure
 
 ```text
-demosite/
-├── .github/
-│   └── workflows/
-│       └── playwright.yml
 ├── pages/
 ├── tests/
-├── .gitignore
+├── .github/workflows/
+├── playwright.config.js
 ├── package.json
-├── package-lock.json
-└── playwright.config.js
+└── README.md
 ```
 
-## Project Goals
+## Setup
 
-- Develop practical test automation skills using JavaScript and Playwright.
-- Apply Page Object Model principles.
-- Create maintainable and reusable automated tests.
-- Practice cross-browser testing.
-- Integrate automated tests into a CI/CD pipeline.
+Install dependencies:
 
----
+```bash
+npm ci
+npx playwright install
+```
+
+Create a `.env` file in the project root:
+
+```env
+USER_NAME=your_username
+USER_PASSWORD=your_password
+```
+
+## Run Tests
+
+```bash
+# All tests
+npx playwright test
+
+# Chromium
+npx playwright test --project=chromium
+
+# Specific test file
+npx playwright test tests/books.spec.js
+
+# HTML report
+npx playwright show-report
+```
+
+## CI/CD
+
+GitHub Actions workflow is configured to run tests on pushes and pull requests to `main` and `master`.
+
+## Notes
+
+Test execution depends on the availability of the public DemoQA service. Some scenarios require an existing test account.
 
 **Author:** [yanaTester](https://github.com/yanaTester)
