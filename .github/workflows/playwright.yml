@@ -1,4 +1,4 @@
-name: Playwright Tests
+namename: Playwright Tests
 on:
   push:
     branches: [ main, master ]
@@ -19,6 +19,9 @@ jobs:
       run: npx playwright install --with-deps
     - name: Run Playwright tests
       run: npx playwright test
+      env:
+        USER_NAME: ${{ secrets.USER_NAME }}
+        USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
